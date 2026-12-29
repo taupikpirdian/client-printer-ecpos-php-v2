@@ -48,7 +48,7 @@ if (!$status && $errno != 404) {
   $totalp    = $data['total'];
   $moneyBack = $data['money_back'];
 
-  $label_total = $type == 'INVOICE PEMBELIAN' ? 'Total Pembelian' : 'Total Penjualan';
+  $label_total = $data['total_label'] ?? '';
 
   $lbl_servedBy = formatText('('.$servedby.')', 'center',15);
 
@@ -117,26 +117,26 @@ if (!$status && $errno != 404) {
 
   $printer->text("\n");
   $printer -> setEmphasis(true);
-  $printer->text(sprintf('%-15.15s %2s %13s', formatText('Total Pembelian','center', 15), 'Rp', formatText(number_format($totalp),'center',13)));
+  $printer->text(sprintf('%-15.15s %2s %13s', formatText($label_total,'center', 15), 'Rp', formatText(number_format($totalp),'center',13)));
   $printer -> setEmphasis(false);
   $printer->text("\n");
   $printer->text("$line3");
   $printer->text("\n\n");
   $printer->text(sprintf('%-12.12s %1s %14s', 'Dealer Name', ":", $notes) . "\n");
 
-  $printer->text("Payment:\n");
+  $printer->text("Payment\n");
   foreach ($payment_info as $p) {
     $payLabel = ucfirst($p['payment']);
     if ($p['payment'] == 'transfer' && !empty($p['bank'])) {
       $payLabel = $p['bank'];
     }
-    $printer->text(sprintf('%-15.15s %1s %14s', $payLabel, ":", formatText("Rp. " . number_format($p['jumlah']), 'right', 14) . "\n"));
+    $printer->text(sprintf('%-12.12s %1s %14s', $payLabel, ":", formatText("Rp. " . number_format($p['jumlah']), 'right', 14) . "\n"));
   }
 
   if($moneyBack > 0){
     $printer->text("\n");
     $printer->setEmphasis(true);
-    $printer->text(sprintf('%-15.15s %2s %13s', formatText('Kembali','left', 15), 'Rp', formatText(number_format($moneyBack),'right',13)));
+    $printer->text(sprintf('%-12.12s %2s %13s', formatText('Kembali','left', 15), 'Rp', formatText(number_format($moneyBack),'right',13)));
     $printer->setEmphasis(false);
     $printer->text("\n");
   }
@@ -144,20 +144,9 @@ if (!$status && $errno != 404) {
   $printer->text("\n");
   $printer->setJustification(Printer::JUSTIFY_LEFT);
   $printer -> selectPrintMode(Printer::MODE_FONT_B);
-  $printer->text("Saya menyatakan bahwa seluruh dokumen\n");
-  $printer->text("yang saya lampirkan adalah benar dan sah\n");
-  $printer->text("Apabila di kemudian hari ditemukan\n");
-  $printer->text("ketidakbenaran pada dokumen tersebut,\n");
-  $printer->text("maka hal tersebut sepenuhnya menjadi\n");
-  $printer->text("tanggung jawab saya dan membebaskan\n");
-  $printer->text("PT Sari Arthagriha Valasindo Ekatama\n");
-  $printer->text("dari segala tuntutan hukum.\n");
-  $printer->text("Saya juga menyatakan bahwa transaksi\n");
-  $printer->text("ini belum melebihi Threshold bulan\n");
-  $printer->text("berjalan dan bersedia melampirkan\n");
-  $printer->text("dokumen pendukung (underlying) jika\n");
-  $printer->text("transaksi telah melampaui ketentuan\n");
-  $printer->text("tersebut.\n");
+  // Wrap at spaces before the printer's automatic character-level wrapping.
+  $textColumns = 38;
+  $printer->text(wordwrap($data['declaration_text'] ?? '', $textColumns, "\n", false) . "\n");
 
   $printer->text("\n\n");
   $printer->setJustification(Printer::JUSTIFY_LEFT);
@@ -167,8 +156,7 @@ if (!$status && $errno != 404) {
   $printer->text("\n\n");
   $printer->text("Perhatian / Note \n");
   $printer -> selectPrintMode(Printer::MODE_FONT_B);
-  $printer->text("Kekurangan penerimaan uang tidak ditanggung setelah meninggalkan loket/kasir.\n");
-  $printer->text("Dokumen pendukung yang diberikan kepada Kami untuk kepentingan pembelian valas  adalah asli dan benar adanya, Serta tidak terkait dengan hasil dari tindak pidana\n");
+  $printer->text(wordwrap($data['receipt_note'] ?? '', $textColumns, "\n", false) . "\n");
   $printer -> setEmphasis(true);
   $printer->feed();
   $printer->cut();
