@@ -38,8 +38,7 @@ if (!$status && $errno != 404) {
   $type      = $data['type'];
   $customer  = strlen($data['pelanggan']) <= 15 ? $data['pelanggan'] : substr($data['pelanggan'],0,15);
   $customer2 = strlen($data['pelanggan']) > 15 ? substr($data['pelanggan'], 15, 15) : "";
-  $addrsChar = strlen($data['alamat']);
-  $addrs     = $addrsChar <= 80 ? $data['alamat'] : substr($data['alamat'],0,80);
+  $addrs     = $data['alamat'] ?? '';
   $cif       = $data['no_cif'];
   $tlp       = $data['no_tlp'];
   $dealer_nm = $data['dealer_name'];
@@ -93,7 +92,9 @@ if (!$status && $errno != 404) {
   $printer->text(sprintf('%-15.15s %1s %14s', "No. Cif", ":", formatText($cif,'left',14) ."\n"));
   $printer -> setEmphasis(false);
   $printer->text(sprintf('%-15.15s %1s %14s', "No. Telepon", ":", formatText($tlp,'left',14) ."\n"));
-  $printer->text(sprintf('%-15.15s %1s %14s', "Alamat", ":", formatText($addrs,'left', 50) ."\n"));
+  // Use the full receipt width so long addresses stay inside the paper.
+  $printer->text(sprintf('%-15.15s :', 'Alamat') . "\n");
+  $printer->text(wordwrap($addrs, 33, "\n", true) . "\n");
   
   $printer -> text("Detail Transaksi\n");
   $printer->text("$line3\n");
